@@ -25,9 +25,20 @@ import torch.optim as optim
 
 
 class QNetwork(nn.Module):
-    # TODO: Implement the QNetwork
+    def __init__(self, state_dim: int, action_dim: int, hidden_dim: int=128):
+        super().__init__()
+        self.network = nn.Sequential(
+            nn.Linear(state_dim, hidden_dim),
+            nn.ReLU(),
 
-    pass
+            nn.Linear(hidden_dim, hidden_dim),
+            nn.ReLU(),
+
+            nn.Linear(hidden_dim, action_dim),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.network(x)
 
 
 # ── Replay buffer ────────────────────────────────────────────────────
@@ -71,7 +82,7 @@ class DQNAgent:
         self,
         env_id: str,
         *,
-        lr: float = 1e-3,
+        lr: float = 5e-4,
         gamma: float = 0.99,
         epsilon_start: float = 1.0,
         epsilon_end: float = 0.01,
